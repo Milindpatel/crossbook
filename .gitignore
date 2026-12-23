@@ -1,0 +1,9 @@
+node_modules
+dist
+web/dist
+web/node_modules
+coverage
+.env
+*.log
+# lockfiles are generated locally; dependency ranges are pinned in package.json
+package-lock.json

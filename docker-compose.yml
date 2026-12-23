@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crossbook
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d crossbook']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  exchange:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      JOURNAL: postgres
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/crossbook
+      TOKEN_SECRET: ${TOKEN_SECRET:-local-dev-token-secret-change-me}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin}
+      ALLOW_DEV_ENDPOINTS: 'true'
+      SIMULATOR: ${SIMULATOR:-true}
+      SNAPSHOT_EVERY: 1000
+    ports:
+      - '8080:8080'
+    # The sequencer exits on an uncertain journal write; restart triggers recovery.
+    restart: unless-stopped
+
+volumes:
+  pgdata:
